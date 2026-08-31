@@ -26,7 +26,7 @@ const makeAnim = () => {
 
   return animation;
 };
-// 실제 reanimated처럼 렌더 간 안정된 참조를 반환한다 (effect deps로 쓰이는 경우 재실행 방지).
+// 렌더 간 안정된 참조를 반환한다 — effect deps 재실행 방지
 const useSharedValue = (v) => React.useRef({ value: v }).current;
 const useAnimatedStyle = (fn) => fn() || {};
 const useAnimatedProps = (fn) => fn() || {};
@@ -38,7 +38,7 @@ const Easing = {
   in: (fn) => fn,
 };
 const useDerivedValue = (fn) => ({ value: fn() });
-// 완료 콜백은 실제 동작처럼 duration 이후 비동기로 호출한다 (fake timer로 제어 가능).
+// 완료 콜백은 duration 이후 비동기로 호출한다 (fake timer 로 제어)
 const withTiming = (v, cfg, callback) => {
   if (typeof callback === 'function') {
     setTimeout(() => callback(true), (cfg && cfg.duration) || 0);

@@ -5,8 +5,7 @@ import { useFonts } from 'expo-font';
 import SnackBar from '../src/ui/Snackbar';
 import HeaderRight from '../src/ui/HeaderRight';
 
-// 문서 플레이그라운드의 초기 전송량을 줄이기 위해 대표 굵기만 사용합니다.
-// 전체 굵기 매핑은 ThemeProvider 문서를 참고하세요.
+// 플레이그라운드 전송량을 줄이려 대표 굵기만 쓴다 (전체 매핑은 ThemeProvider 문서 참고)
 const themeFonts = {
   400: 'Pretendard-Regular',
   600: 'Pretendard-SemiBold',
@@ -19,7 +18,7 @@ const requireFonts = {
   'Pretendard-Bold': require('../assets/fonts/Pretendard-Bold.otf'),
 };
 
-// Playground의 주요 액션은 브랜드 주황색을 유지하면서 흰 텍스트와 충분한 대비를 확보합니다.
+// 브랜드 주황색을 유지하면서 흰 텍스트 대비를 확보한다
 const playgroundThemeConfig: ThemeFactoryConfig = {
   light: {
     primary: {

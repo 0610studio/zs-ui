@@ -6,7 +6,7 @@ import HeaderRight from '../src/ui/HeaderRight';
 
 const LIB_VERSION: string = require('@0610studio/zs-ui/package.json').version;
 
-/** 아이콘 타일용 미니 도형들 — 외부 아이콘 없이 팔레트 색으로만 구성 */
+/** 외부 아이콘 없이 팔레트 색으로만 구성한 타일 도형 */
 function ThemeGlyph() {
   const { palette } = useTheme();
   return (

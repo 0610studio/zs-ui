@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -8,6 +8,7 @@ import { syncLocalPackage } from './sync-local-package.mjs';
 
 const SCRIPT_DIRECTORY = dirname(fileURLToPath(import.meta.url));
 const EXAMPLE_DIRECTORY = resolve(SCRIPT_DIRECTORY, '..');
+const WORKSPACE_ROOT = resolve(EXAMPLE_DIRECTORY, '..');
 const ARTIFACT_DIRECTORY = resolve(
   process.env.E2E_OUTPUT_DIR ?? join(tmpdir(), 'zs-ui-web-e2e'),
 );
@@ -17,8 +18,21 @@ const PORT = Number(process.env.E2E_PORT ?? 4178);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const SESSION = `zs-ui-web-e2e-${process.pid}`;
 const CONTENT_MAX_WIDTH = 1120;
-const EXPO_BINARY = join(EXAMPLE_DIRECTORY, 'node_modules', '.bin', 'expo');
-const AGENT_BROWSER_BINARY = join(EXAMPLE_DIRECTORY, 'node_modules', '.bin', 'agent-browser');
+// pnpm hoisting 때문에 실행 파일은 보통 루트에만 있다
+function resolveBinary(name) {
+  const found = [
+    join(EXAMPLE_DIRECTORY, 'node_modules', '.bin', name),
+    join(WORKSPACE_ROOT, 'node_modules', '.bin', name),
+  ].find(existsSync);
+
+  if (!found) {
+    throw new Error(`${name} 실행 파일을 찾지 못했습니다. 저장소 루트에서 pnpm install을 먼저 실행하세요.`);
+  }
+  return found;
+}
+
+const EXPO_BINARY = resolveBinary('expo');
+const AGENT_BROWSER_BINARY = resolveBinary('agent-browser');
 const STATIC_SERVER_SCRIPT = join(SCRIPT_DIRECTORY, 'static-server.mjs');
 
 function assertCondition(condition, message) {
@@ -69,7 +83,7 @@ async function waitForStaticServer(serverProcess) {
       const response = await fetch(BASE_URL);
       if (response.ok) return;
     } catch {
-      // 서버가 포트를 열 때까지 짧게 재시도한다.
+      // 서버가 포트를 열 때까지 짧게 재시도한다
     }
     await delay(100);
   }
@@ -213,7 +227,7 @@ async function main() {
     try {
       runBrowser(['close']);
     } catch {
-      // 브라우저가 먼저 종료된 경우 테스트 결과를 가리지 않는다.
+      // 브라우저가 먼저 종료돼도 테스트 결과를 가리지 않는다
     }
     serverProcess.kill('SIGTERM');
   }

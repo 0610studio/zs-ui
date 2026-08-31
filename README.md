@@ -25,27 +25,34 @@ npx expo install @0610studio/zs-ui
 
 <br />
 
-### playground
+### Playground
 
-[EXPO snack](https://snack.expo.dev/@studio0610/zs-ui_13_playground)에서 확인 가능합니다.
+문서 사이트의 [Playground](https://0610studio.github.io/zs-ui/docs/Playground)에서 저장소 소스로 빌드한 예제를 바로 조작할 수 있습니다.
+
+저장소를 받아 실제 기기에서 확인하려면 아래를 실행합니다. 이 저장소는 **pnpm만 사용합니다.**
+
+```bash
+pnpm install
+pnpm start:ios       # iOS 시뮬레이터
+pnpm start:android   # Android 에뮬레이터
+```
 
 <br />
 
-### TODO
+### 플랫폼 지원
 
-- [] Modality 웹 미동작
+Skia를 사용하는 `ZSBorderBeam`, `ZSSkeleton`의 shimmer 효과는 iOS·Android 전용입니다. 웹에서는 효과 없이 콘텐츠만 렌더링됩니다. 그 외 컴포넌트는 웹을 포함한 세 플랫폼에서 동작합니다.
 
 <br />
-
 <!-- TEST_RESULTS -->
 ## 테스트 결과
 
 | 항목 | 값 |
 |------|-----|
 | **상태** | ✅ 성공 |
-| **실행 시간** | 2025. 10. 31 |
-| **전체 테스트** | 123 |
-| **성공** | ✅ 123 |
+| **실행 시간** | 2026. 08. 31. 오후 04:11 |
+| **전체 테스트** | 281 |
+| **성공** | ✅ 281 |
 | **실패** | ✅ 0 |
 | **성공률** | 100.0% |
 
@@ -53,10 +60,10 @@ npx expo install @0610studio/zs-ui
 
 | 항목 | 커버리지 | 상태 |
 |------|---------|------|
-| **Statements** | 94.0% | 🟢 |
-| **Branches** | 79.8% | 🟡 |
-| **Functions** | 77.2% | 🟡 |
-| **Lines** | 94.0% | 🟢 |
+| **Statements** | 93.0% | 🟢 |
+| **Branches** | 88.8% | 🟡 |
+| **Functions** | 80.6% | 🟡 |
+| **Lines** | 93.0% | 🟢 |
 
 ### ✅ 모든 테스트 통과
 
