@@ -16,7 +16,8 @@ config.resolver.nodeModulesPaths = [
   path.resolve(workspaceRoot, 'node_modules'),
 ];
 
-config.resolver.disableHierarchicalLookup = true;
+// pnpm은 패키지별 의존성을 .pnpm 내부 경로에 배치한다. 계층 탐색을 허용해야
+// React Native와 Expo 패키지가 사용하는 내부 의존성도 함께 해석된다.
 
 // zs-ui 의 main 은 build/index.js 라 그대로 두면 src 수정마다 tsc 빌드가 필요하다.
 // 엔트리를 src 로 갈아끼워 저장 즉시 Fast Refresh 로 반영되게 한다.

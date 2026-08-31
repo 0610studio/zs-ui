@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@0610studio/zs-ui": "workspace:*",
+    "@expo/log-box": "~56.0.14",
     "@expo/metro-runtime": "~56.0.15",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@shopify/react-native-skia": "2.6.6",
