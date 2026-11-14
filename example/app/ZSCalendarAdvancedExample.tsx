@@ -26,7 +26,7 @@ import { categoryMeta, type DiaryEntry } from '../mock-api/db';
 import { useCalendarDataSource } from '../src/model/useCalendarDataSource';
 import FpsProbe from '../src/ui/FpsProbe';
 import BarabomCalendarHeader from '../src/ui/barabom/CalendarHeader';
-import DatePickerSheet, { DATE_SHEET_TITLE } from '../src/ui/barabom/DatePickerSheet';
+import { datePickerSheet } from '../src/ui/barabom/DatePickerSheet';
 import { DiaryList } from '../src/ui/barabom/DiaryList';
 import RecipeHeader from '../src/ui/recipe/RecipeHeader';
 
@@ -125,19 +125,16 @@ function ZSCalendarAdvancedScreen() {
 
   const handleDateChange = useCallback((date: DateString) => setSelectedDate(date), []);
   const handleTitlePress = useCallback(() => {
-    showBottomSheet({
-      header: DATE_SHEET_TITLE,
-      component: (
-        <DatePickerSheet
-          initialDate={selectedDate ?? baseDate}
-          onConfirm={(date) => {
-            setSelectedDate(date);
-            setVisibleMonth(startOfMonth(date));
-            hideBottomSheet();
-          }}
-        />
-      ),
-    });
+    showBottomSheet(
+      datePickerSheet({
+        initialDate: selectedDate ?? baseDate,
+        onConfirm: (date) => {
+          setSelectedDate(date);
+          setVisibleMonth(startOfMonth(date));
+          hideBottomSheet();
+        },
+      }),
+    );
   }, [showBottomSheet, hideBottomSheet, selectedDate]);
 
   const devStrip = SHOW_DEV_STRIP ? (

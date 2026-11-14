@@ -22,7 +22,7 @@ import RecipeHeader from '../../src/ui/recipe/RecipeHeader';
 import Section from '../../src/ui/kit/Section';
 import SplitColumns, { DockColumn, usePageInset, useWideLayout } from '../../src/ui/kit/SplitColumns';
 import { GAP, PAGE_INSET } from '../../src/ui/kit/layout';
-import DatePickerSheet, { DATE_SHEET_TITLE } from '../../src/ui/barabom/DatePickerSheet';
+import { datePickerSheet } from '../../src/ui/barabom/DatePickerSheet';
 import StepProgress from '../../src/ui/register/StepProgress';
 import PetAvatar from '../../src/ui/register/PetAvatar';
 import PhotoSheet, { PHOTO_SHEET_TITLE } from '../../src/ui/register/PhotoSheet';
@@ -171,22 +171,19 @@ export default function PetRegister() {
     });
 
   const openBirth = () =>
-    showBottomSheet({
-      header: DATE_SHEET_TITLE,
-      component: (
-        <DatePickerSheet
-          initialDate={form.birth ?? todayDateString()}
-          onConfirm={(date) => {
-            hideBottomSheet();
-            if (date > todayDateString()) {
-              showSnackbar({ message: '생일은 오늘보다 앞선 날짜로 골라 주세요', type: 'error' });
-              return;
-            }
-            set('birth', date);
-          }}
-        />
-      ),
-    });
+    showBottomSheet(
+      datePickerSheet({
+        initialDate: form.birth ?? todayDateString(),
+        onConfirm: (date) => {
+          hideBottomSheet();
+          if (date > todayDateString()) {
+            showSnackbar({ message: '생일은 오늘보다 앞선 날짜로 골라 주세요', type: 'error' });
+            return;
+          }
+          set('birth', date);
+        },
+      }),
+    );
 
   const openBreed = () => {
     if (!hasBreed(form.type)) return;

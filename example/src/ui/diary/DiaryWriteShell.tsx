@@ -6,7 +6,7 @@ import { ZSPressable, ZSScreen, ZSSegmentedControl, ZSText, ZSTextField, useOver
 import RecipeHeader from '../recipe/RecipeHeader';
 import { GAP } from '../kit/layout';
 import { usePageInset } from '../kit/SplitColumns';
-import DatePickerSheet, { DATE_SHEET_TITLE } from '../barabom/DatePickerSheet';
+import { datePickerSheet } from '../barabom/DatePickerSheet';
 import {
   PET_NAME,
   SAVED_MESSAGE,
@@ -84,22 +84,19 @@ export default function DiaryWriteShell({ category, common, setCommon, body, tar
     });
 
   const openDate = () =>
-    showBottomSheet({
-      header: DATE_SHEET_TITLE,
-      component: (
-        <DatePickerSheet
-          initialDate={toDateString(common.recordedAt)}
-          onConfirm={(date) => {
-            const [year, month, day] = date.split('-').map(Number);
-            const next = new Date(common.recordedAt);
-            next.setFullYear(year, month - 1, day);
-            set('recordedAt', next);
-            onDateChange?.(next);
-            hideBottomSheet();
-          }}
-        />
-      ),
-    });
+    showBottomSheet(
+      datePickerSheet({
+        initialDate: toDateString(common.recordedAt),
+        onConfirm: (date) => {
+          const [year, month, day] = date.split('-').map(Number);
+          const next = new Date(common.recordedAt);
+          next.setFullYear(year, month - 1, day);
+          set('recordedAt', next);
+          onDateChange?.(next);
+          hideBottomSheet();
+        },
+      }),
+    );
 
   const openTime = () =>
     showBottomSheet({

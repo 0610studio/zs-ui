@@ -1,7 +1,7 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Keyboard, Pressable, StyleSheet, TextInput, View, type TextStyle } from 'react-native';
 import DateWheelPicker from '@0610studio/expo-skia-date-wheel-picker';
-import { ZSPressable, ZSSegmentedControl, ZSText, useTheme, type DateString } from '@0610studio/zs-ui';
+import { ZSPressable, ZSSegmentedControl, ZSText, useTheme, type DateString, type ShowBottomSheetProps } from '@0610studio/zs-ui';
 
 type InteractionMode = 'select' | 'input';
 type HexColor = `#${string}`;
@@ -12,6 +12,42 @@ type Props = {
 };
 
 let lastInteractionMode: InteractionMode = 'select';
+
+/**
+ * 선택|입력 전환 — 헤더 오른쪽 전환과 본문이 같이 본다. 바꾸기 직전에 본문이 값을 옮긴다(휠 날짜 ↔ 숫자 8자리).
+ */
+interface ModeStore {
+  get: () => InteractionMode;
+  subscribe: (listener: () => void) => () => void;
+  change: (next: InteractionMode) => void;
+  onBeforeChange: (handler: (next: InteractionMode) => void) => () => void;
+}
+
+function createModeStore(initial: InteractionMode): ModeStore {
+  let mode = initial;
+  let beforeChange: ((next: InteractionMode) => void) | undefined;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => mode,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    change: (next) => {
+      if (next === mode) return;
+      beforeChange?.(next);
+      mode = next;
+      lastInteractionMode = next;
+      listeners.forEach((listener) => listener());
+    },
+    onBeforeChange: (handler) => {
+      beforeChange = handler;
+      return () => {
+        if (beforeChange === handler) beforeChange = undefined;
+      };
+    },
+  };
+}
 
 const pad2 = (n: number): string => String(n).padStart(2, '0');
 const toDateString = (date: Date): DateString => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}` as DateString;
@@ -38,32 +74,53 @@ const MODE_OPTIONS: { label: string; value: InteractionMode }[] = [
   { label: '입력', value: 'input' },
 ];
 
-/** 시트 제목 — showBottomSheet header 로 넘긴다(헤더 줄에서 시트를 끈다). 선택|입력은 본문 맨 위 전환으로 고른다 */
-export const DATE_SHEET_TITLE = '날짜';
+const DATE_SHEET_TITLE = '날짜';
 
-export default function DatePickerSheet({ initialDate, onConfirm }: Props) {
+/**
+ * 날짜 고르기 시트 — showBottomSheet 에 그대로 넘긴다. 제목 '날짜' 오른쪽에 선택|입력 전환을 두고(헤더 줄에서 시트를 끈다),
+ * 본문은 휠 또는 숫자 입력과 확인 버튼이다.
+ */
+export function datePickerSheet(props: Props): ShowBottomSheetProps {
+  const store = createModeStore(lastInteractionMode);
+  return {
+    header: DATE_SHEET_TITLE,
+    headerRight: <ModeSwitch store={store} />,
+    component: <DatePickerSheet {...props} store={store} />,
+  };
+}
+
+function ModeSwitch({ store }: { store: ModeStore }) {
+  const mode = useSyncExternalStore(store.subscribe, store.get, store.get);
+  const change = (next: InteractionMode) => {
+    Keyboard.dismiss();
+    store.change(next);
+  };
+  return <ZSSegmentedControl options={MODE_OPTIONS} value={mode} onValueChange={change} fullWidth={false} testID="date-picker-mode" />;
+}
+
+function DatePickerSheet({ initialDate, onConfirm, store }: Props & { store: ModeStore }) {
   const { colors, mode, typography } = useTheme();
-  const [interactionMode, setInteractionMode] = useState<InteractionMode>(lastInteractionMode);
+  const interactionMode = useSyncExternalStore(store.subscribe, store.get, store.get);
   const [date, setDate] = useState<Date>(() => fromDateString(initialDate));
   const [inputDate, setInputDate] = useState<string>(() => initialDate.replace(/-/g, ''));
   const [errorMessage, setErrorMessage] = useState('');
+  const latest = useRef({ date, inputDate });
+  latest.current = { date, inputDate };
 
   const fontFamily = useMemo(() => (StyleSheet.flatten(typography.subtitle2) as TextStyle | undefined)?.fontFamily, [typography]);
 
-  const handleModeChange = useCallback(
-    (next: InteractionMode) => {
-      if (next === 'select') {
-        const parsed = parseDateDigits(inputDate);
-        if (parsed) setDate(parsed);
-        setInteractionMode('select');
-        setErrorMessage('');
-      } else {
-        setInputDate(toDigits(date));
-        setInteractionMode('input');
-      }
-      lastInteractionMode = next;
-    },
-    [date, inputDate],
+  useEffect(
+    () =>
+      store.onBeforeChange((next) => {
+        if (next === 'select') {
+          const parsed = parseDateDigits(latest.current.inputDate);
+          if (parsed) setDate(parsed);
+          setErrorMessage('');
+        } else {
+          setInputDate(toDigits(latest.current.date));
+        }
+      }),
+    [store],
   );
 
   const handleInputChange = useCallback((text: string) => {
@@ -86,16 +143,6 @@ export default function DatePickerSheet({ initialDate, onConfirm }: Props) {
 
   return (
     <View style={styles.container} testID="date-picker-sheet">
-      <Pressable style={styles.titleBox} onPress={Keyboard.dismiss} accessible={false}>
-        <ZSSegmentedControl
-          options={MODE_OPTIONS}
-          defaultValue={interactionMode}
-          onValueChange={handleModeChange}
-          fullWidth={false}
-          testID="date-picker-mode"
-        />
-      </Pressable>
-
       {interactionMode === 'select' ? (
         <View style={styles.pickerContainer} testID="date-picker-wheel">
           <DateWheelPicker
@@ -155,8 +202,6 @@ export default function DatePickerSheet({ initialDate, onConfirm }: Props) {
 
 const styles = StyleSheet.create({
   container: { width: '100%' },
-  // 선택|입력 전환 — 제목은 시트 헤더로 옮겼다
-  titleBox: { flexDirection: 'row', justifyContent: 'flex-start', marginBottom: 15 },
   pickerContainer: { width: '100%', alignItems: 'center', justifyContent: 'center' },
   inputContainer: { width: '100%', alignItems: 'center', gap: 5, marginTop: 5 },
   inputBox: { width: '100%', height: 80, borderWidth: 1, borderRadius: 14, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 10, marginTop: 5 },

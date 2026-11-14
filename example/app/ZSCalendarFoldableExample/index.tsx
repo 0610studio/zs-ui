@@ -20,7 +20,7 @@ import {
 import { categoryMeta, type DiaryEntry } from '../../mock-api/db';
 import { useCalendarFoldable } from '../../src/model/CalendarFoldableContext';
 import BarabomCalendarHeader from '../../src/ui/barabom/CalendarHeader';
-import DatePickerSheet, { DATE_SHEET_TITLE } from '../../src/ui/barabom/DatePickerSheet';
+import { datePickerSheet } from '../../src/ui/barabom/DatePickerSheet';
 import { DiaryList } from '../../src/ui/barabom/DiaryList';
 
 const SHOW_DEV_STRIP = __DEV__ || process.env.EXPO_PUBLIC_DEV_STRIP === '1';
@@ -69,19 +69,16 @@ function CalendarPane() {
   }, [source.index]);
 
   const openDatePicker = useCallback(() => {
-    showBottomSheet({
-      header: DATE_SHEET_TITLE,
-      component: (
-        <DatePickerSheet
-          initialDate={selectedDate}
-          onConfirm={(date) => {
-            setSelectedDate(date);
-            setVisibleMonth(startOfMonth(date));
-            hideBottomSheet();
-          }}
-        />
-      ),
-    });
+    showBottomSheet(
+      datePickerSheet({
+        initialDate: selectedDate,
+        onConfirm: (date) => {
+          setSelectedDate(date);
+          setVisibleMonth(startOfMonth(date));
+          hideBottomSheet();
+        },
+      }),
+    );
   }, [showBottomSheet, hideBottomSheet, selectedDate, setSelectedDate, setVisibleMonth]);
 
   const renderHeader = useCallback(

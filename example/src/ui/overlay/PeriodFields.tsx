@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ZSPressable, ZSText, todayDateString, useOverlay, useTheme, type DateString } from '@0610studio/zs-ui';
-import DatePickerSheet, { DATE_SHEET_TITLE } from '../barabom/DatePickerSheet';
+import { datePickerSheet } from '../barabom/DatePickerSheet';
 import { GAP, ROW_HEIGHT, ROW_INSET, RULE } from '../kit/layout';
 
 type Key = 'start' | 'end';
@@ -17,18 +17,15 @@ export default function PeriodFields({ testID }: { testID: string }) {
   const [period, setPeriod] = useState<Record<Key, DateString>>(() => ({ start: todayDateString(), end: todayDateString() }));
 
   const pick = (key: Key) =>
-    showBottomSheet({
-      header: DATE_SHEET_TITLE,
-      component: (
-        <DatePickerSheet
-          initialDate={period[key]}
-          onConfirm={(date) => {
-            setPeriod((prev) => ({ ...prev, [key]: date }));
-            hideBottomSheet();
-          }}
-        />
-      ),
-    });
+    showBottomSheet(
+      datePickerSheet({
+        initialDate: period[key],
+        onConfirm: (date) => {
+          setPeriod((prev) => ({ ...prev, [key]: date }));
+          hideBottomSheet();
+        },
+      }),
+    );
 
   return (
     <View style={styles.list}>
