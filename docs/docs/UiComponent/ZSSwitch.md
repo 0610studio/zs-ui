@@ -5,7 +5,7 @@
 | 플랫폼 | 구현 |
 |--------|------|
 | iOS | SwiftUI `Toggle`(UISwitch) |
-| Android | Material 3 `Switch` — 라벨이 있으면 줄 전체를 눌러 바꿉니다 |
+| Android | Material 3 `Switch` — 라벨이 있으면 줄 전체를 눌러 바꿉니다. 라벨은 앱 글꼴 `body1`(ZSCheckbox·ZSRadioGroup 라벨과 같습니다) |
 
 크기·모양은 시스템이 정하고 색은 앱 테마를 받습니다. 켜진 트랙은 채움 강조라 두 플랫폼 모두 `primary`이고(iOS는 이 컨트롤에 tint를 직접 겁니다), Android 꺼짐은 트랙 `surface4`·썸과 테두리 `textSecondary`입니다([네이티브 컨트롤에 넘기는 테마](../Theme/colors#네이티브-컨트롤에-넘기는-테마)). 트랙·썸 색 props는 없습니다.
 

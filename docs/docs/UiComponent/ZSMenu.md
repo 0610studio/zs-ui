@@ -5,7 +5,7 @@
 | 플랫폼 | 구현 |
 |--------|------|
 | iOS | `UIMenu`(SwiftUI `Menu`, 길게 누르면 `ContextMenu`) — 메뉴를 연 요소 옆에 뜨고 접힘선·화면 가장자리를 시스템이 피합니다 |
-| Android | Material 3 `DropdownMenu` — 연 요소 아래에 뜨고 앱 테마 색으로 칠합니다 |
+| Android | Material 3 `DropdownMenu` — 연 요소 아래에 뜨고 앱 테마 색으로 칠합니다. 항목 글자는 앱 글꼴 `body1`(ZSSelect 메뉴와 같습니다) |
 
 ## 기본 사용법
 

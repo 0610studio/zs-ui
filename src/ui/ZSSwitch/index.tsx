@@ -9,6 +9,7 @@ import { NativeHost } from '../../native/NativeHost';
 import { overridesLabel, swiftUIAccessibility, useUnnamedControlWarning } from '../../native/accessibility';
 import { useComposeColors } from '../../native/composeColors';
 import { useControllableState } from '../../model/useControllableState';
+import { fontFamilyFor } from '../../theme/typeScale';
 
 const ROW_HEIGHT = { ios: 44, android: 56 } as const;
 const noop = () => {};
@@ -78,6 +79,7 @@ type NativeControlProps = Pick<ZSSwitchProps, 'label' | 'disabled' | 'accessibil
 };
 
 function AndroidSwitch({ value, onValueChange, label, contentInset, disabled, accessibilityLabel, testID }: NativeControlProps) {
+  const { fonts, typography } = useTheme();
   const composeColors = useComposeColors();
   const rowToggle = label != null;
   const name = accessibilityLabel ?? label;
@@ -105,7 +107,7 @@ function AndroidSwitch({ value, onValueChange, label, contentInset, disabled, ac
         ...(overridesLabel(accessibilityLabel, label) ? [semantics({ contentDescription: accessibilityLabel })] : []),
       ]}
     >
-      <Text color={disabled ? composeColors.disabledText : composeColors.text} modifiers={[weight(1)]}>
+      <Text color={disabled ? composeColors.disabledText : composeColors.text} style={{ fontFamily: fontFamilyFor(fonts, 400), fontSize: typography.body1.fontSize }} modifiers={[weight(1)]}>
         {label}
       </Text>
       {toggle}

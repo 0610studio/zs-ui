@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 import ZSSwitch from '../../ui/ZSSwitch';
 import { getByHostType, nth, queryAllByHostType } from '../utils/hostQueries';
-import { getTestTheme } from '../utils/theme';
+import { getTestTheme, setTestTheme } from '../utils/theme';
 import { createComposeColors } from '../../native/composeColors';
 import type { MockModifier } from '../__mocks__/expo-ui-jetpack-compose-modifiers';
 
@@ -115,6 +115,7 @@ describe.each([
   });
   afterEach(() => {
     platform.OS = 'ios';
+    setTestTheme();
   });
 
   it('zs-ui 색을 넘기고 값이 바뀌면 콜백을 부른다 — 범용 컨트롤은 그리지 않는다', async () => {
@@ -141,6 +142,16 @@ describe.each([
     expect(getByHostType('Row')).toBeTruthy();
     expect(screen.getByText('알림').props.color).toBe(compose.disabledText);
     expect(getByHostType(hostType).props.enabled).toBe(false);
+  });
+
+  it('라벨 글자는 앱 글꼴(400)·body1 크기로 그린다(ZSCheckbox·ZSRadioGroup 라벨과 같다) — fonts 가 없으면 Compose 기본 글꼴', async () => {
+    const { typography } = setTestTheme({ fonts: { 400: 'Pretendard-Regular', 700: 'Pretendard-Bold' } });
+    await render(<Component value={false} label="알림" onValueChange={jest.fn()} />);
+    expect(typography.body1.fontSize).toBe(17);
+    expect(screen.getByText('알림').props.style).toEqual({ fontFamily: 'Pretendard-Regular', fontSize: typography.body1.fontSize });
+    setTestTheme();
+    await render(<Component value={false} label="알림" onValueChange={jest.fn()} />);
+    expect(screen.getByText('알림').props.style).toEqual({ fontFamily: undefined, fontSize: typography.body1.fontSize });
   });
 
   it('라벨 없는 컨트롤은 accessibilityLabel 을 semantics contentDescription 으로 단다 — 힌트는 Compose 경로에 없다', async () => {

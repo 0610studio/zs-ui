@@ -84,6 +84,7 @@ describe('ZSMenu — Android M3 DropdownMenu', () => {
   afterEach(() => {
     platform.OS = 'ios';
     jest.restoreAllMocks();
+    setTestTheme();
   });
 
   const dropdown = () => getByHostType('DropdownMenu');
@@ -330,5 +331,27 @@ describe('ZSMenu — Android M3 DropdownMenu', () => {
     await act(() => nth(items(), 1).props.onClick());
     expect(onSelect).toHaveBeenCalledWith('pin');
     expect(dropdown().props.expanded).toBe(false);
+  });
+
+  it('항목 글자는 앱 글꼴(400)·body1 크기로 그린다(ZSSelect 메뉴와 같다) — 일반·고르는 항목 모두, fonts 가 없으면 Compose 기본 글꼴', async () => {
+    const { typography } = setTestTheme({ fonts: { 400: 'Pretendard-Regular', 700: 'Pretendard-Bold' } });
+    await render(
+      <ZSMenuAndroid items={ITEMS} onSelect={jest.fn()}>
+        <Text>열기</Text>
+      </ZSMenuAndroid>,
+    );
+    expect(typography.body1.fontSize).toBe(17);
+    expect(items().map((item) => getByHostType('Text', item).props.style)).toEqual(
+      ITEMS.map(() => ({ fontFamily: 'Pretendard-Regular', fontSize: typography.body1.fontSize })),
+    );
+    setTestTheme();
+    await render(
+      <ZSMenuAndroid items={ITEMS} onSelect={jest.fn()}>
+        <Text>열기</Text>
+      </ZSMenuAndroid>,
+    );
+    expect(items().map((item) => getByHostType('Text', item).props.style)).toEqual(
+      ITEMS.map(() => ({ fontFamily: undefined, fontSize: typography.body1.fontSize })),
+    );
   });
 });

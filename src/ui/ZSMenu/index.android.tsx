@@ -6,6 +6,7 @@ import { PRESS_THROTTLE_INTERVAL, usePreventDoublePress } from '../../model/useP
 import { NativeHost } from '../../native/NativeHost';
 import { useComposeColors, type ComposeColors } from '../../native/composeColors';
 import { MENU_CHECK_ICON, MENU_CHECK_ICON_SIZE } from '../../native/menuIcons';
+import { fontFamilyFor } from '../../theme/typeScale';
 import ZSButton from '../ZSButton';
 import ZSPressable from '../ZSPressable';
 import type { ZSMenuItem, ZSMenuProps } from './types';
@@ -22,8 +23,10 @@ function isPressableTrigger(node: React.ReactNode): node is React.ReactElement<T
 }
 
 function ZSMenu({ items, onSelect, children, openOnLongPress = false, style, testID }: ZSMenuProps) {
-  const { colors } = useTheme();
+  const { colors, fonts, typography } = useTheme();
   const composeColors = useComposeColors();
+  // Same as ZSSelect's menu items: app font at body1 size
+  const labelStyle = { fontFamily: fontFamilyFor(fonts, 400), fontSize: typography.body1.fontSize };
   const [expanded, setExpanded] = useState(false);
   // 트리거 자신의 누름과 메뉴 열기를 함께 300ms 쓰로틀한다(ZSPressable 과 같은 간격) — 트리거가 무엇이든 연타로 겹쳐 열리지 않는다
   const open = usePreventDoublePress((triggerHandler?: () => void) => {
@@ -67,6 +70,7 @@ function ZSMenu({ items, onSelect, children, openOnLongPress = false, style, tes
                 key={item.key}
                 item={item}
                 composeColors={composeColors}
+                labelStyle={labelStyle}
                 errorColor={colors.error}
                 onErrorColor={colors.onError}
                 onClick={() => {
@@ -85,6 +89,8 @@ function ZSMenu({ items, onSelect, children, openOnLongPress = false, style, tes
 interface MenuItemProps {
   item: ZSMenuItem;
   composeColors: ComposeColors;
+  /** body1 size; app font from ThemeProvider `fonts`, Compose's default font when undefined */
+  labelStyle: { fontFamily: string | undefined; fontSize: number | undefined };
   errorColor: string;
   onErrorColor: string;
   onClick: () => void;
@@ -95,9 +101,9 @@ interface MenuItemProps {
  * 선택 상태를 TalkBack 에 전달한다(Expo UI `MenuView` 의 `state` 와 같은 방식). 나머지는 일반 항목이다.
  * 고른 파괴 항목은 primary 대신 error 면에 onError 글자·체크다.
  */
-function MenuItem({ item, composeColors, errorColor, onErrorColor, onClick }: MenuItemProps) {
+function MenuItem({ item, composeColors, labelStyle, errorColor, onErrorColor, onClick }: MenuItemProps) {
   const icon = item.icon?.android ? <Icon source={item.icon.android} size={24} /> : null;
-  const label = <Text>{item.label}</Text>;
+  const label = <Text style={labelStyle}>{item.label}</Text>;
   if (item.checked !== undefined) {
     const colors = item.destructive
       ? {
