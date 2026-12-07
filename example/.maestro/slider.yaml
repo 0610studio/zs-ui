@@ -1,0 +1,71 @@
+appId: kr.co.studio0610.zsui.example
+name: ZSSlider — tap, drag, stops, limits, onValueChangeEnd (same on iOS and Android)
+---
+# Maestro's directional swipe ends 10% of the screen away from the edge, so on a wide screen (Galaxy Z Fold7) it
+# stops a few steps short of the track end: the assertions accept values near the end.
+# A fresh start: deep linking to the screen that is already open keeps its state
+- stopApp
+- launchApp
+# Deep links sent while the bundle still loads are dropped (Android): wait for the home screen first
+- extendedWaitUntil:
+    visible: 'ZS-UI'
+    timeout: 30000
+- openLink: zs-ui-example://SliderExample
+- extendedWaitUntil:
+    visible: '볼륨 40%'
+    timeout: 20000
+- takeScreenshot: slider-01-initial
+
+# Continuous: a tap jumps there (80% of the width is ~80% on Android, ~84% on iOS where the 36pt thumb insets the
+# track by 18pt), a drag to the left reaches 0
+- tapOn:
+    id: 'slider-volume'
+    point: '80%,50%'
+- assertVisible: '볼륨 [78][0-9]%'
+- swipe:
+    from:
+      id: 'slider-volume-thumb'
+    direction: LEFT
+- assertVisible: '볼륨 [0-9]%'
+
+# Even stops (step): only whole months
+- tapOn:
+    id: 'slider-step'
+    point: '97%,25%'
+- assertVisible: '기간 6개월'
+- swipe:
+    from:
+      id: 'slider-step-thumb'
+    direction: LEFT
+- assertVisible: '기간 1개월'
+- takeScreenshot: slider-02-step
+
+# Uneven stops (values): 6 → 12 months by tapping the end
+- tapOn:
+    id: 'slider-values'
+    point: '97%,25%'
+- assertVisible: '약정 12개월'
+
+# Limits: the thumb stops at 20 and 80 although the track runs 0~100
+- scrollUntilVisible:
+    element:
+      id: 'slider-uncontrolled-thumb'
+    direction: DOWN
+- swipe:
+    from:
+      id: 'slider-limit-thumb'
+    direction: LEFT
+- assertVisible: '값 20'
+- swipe:
+    from:
+      id: 'slider-limit-thumb'
+    direction: RIGHT
+- assertVisible: '값 80'
+
+# Uncontrolled: onValueChangeEnd reports the value where the finger lifted
+- swipe:
+    from:
+      id: 'slider-uncontrolled-thumb'
+    direction: RIGHT
+- assertVisible: '놓은 값 (9[05]|100)'
+- takeScreenshot: slider-03-limits

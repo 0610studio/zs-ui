@@ -4,6 +4,8 @@ export interface AccessibilityLabels {
   closeTooltip: string;
   loading: string;
   navigateUp: string;
+  rangeStart: string;
+  rangeEnd: string;
 }
 
 export const DEFAULT_ACCESSIBILITY_LABELS: AccessibilityLabels = {
@@ -12,4 +14,6 @@ export const DEFAULT_ACCESSIBILITY_LABELS: AccessibilityLabels = {
   closeTooltip: 'Close tooltip',
   loading: 'Loading',
   navigateUp: 'Navigate up',
+  rangeStart: 'Range start',
+  rangeEnd: 'Range end',
 };

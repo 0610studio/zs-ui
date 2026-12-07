@@ -191,7 +191,7 @@ zs-ui가 감싼 시스템 컨트롤과 오버레이는 앱의 색 모드와 강�
 
 ## 스크린 리더 문구 — `accessibilityLabels`
 
-글자 없이 아이콘만 있는 버튼(지우기·닫기)과 진행 표시는 스크린 리더가 읽을 문구가 필요합니다. 기본값은 영어이고, 앱 언어가 다르면 루트에서 한 번 넘깁니다. 넘긴 키만 바뀌고 나머지는 영어 기본값을 씁니다.
+글자 없이 아이콘만 있는 버튼(지우기·닫기), 진행 표시, 범위 슬라이더 손잡이는 스크린 리더가 읽을 문구가 필요합니다. 기본값은 영어이고, 앱 언어가 다르면 루트에서 한 번 넘깁니다. 넘긴 키만 바뀌고 나머지는 영어 기본값을 씁니다.
 
 ```tsx
 <ThemeProvider
@@ -202,6 +202,8 @@ zs-ui가 감싼 시스템 컨트롤과 오버레이는 앱의 색 모드와 강�
     closeTooltip: '툴팁 닫기',
     loading: '불러오는 중',
     navigateUp: '뒤로',
+    rangeStart: '최솟값',
+    rangeEnd: '최댓값',
   }}
 >
 </ThemeProvider>
@@ -214,6 +216,8 @@ zs-ui가 감싼 시스템 컨트롤과 오버레이는 앱의 색 모드와 강�
 | `closeTooltip` | `'Close tooltip'` | [ZSTooltip](../UiComponent/ZSTooltip) 닫기 버튼 | `closeAccessibilityLabel` |
 | `loading` | `'Loading'` | [showLoader](../OverlayComponent/Loader) 진행 표시 | `showLoader({ accessibilityLabel })` |
 | `navigateUp` | `'Navigate up'` | Android 상단 바 뒤로 버튼([useStackTheme](../Navigation/Stack#반환값--stacktheme)) | — |
+| `rangeStart` | `'Range start'` | [ZSRangeSlider](../UiComponent/ZSRangeSlider) 시작 손잡이 | `startAccessibilityLabel` |
+| `rangeEnd` | `'Range end'` | [ZSRangeSlider](../UiComponent/ZSRangeSlider) 끝 손잡이 | `endAccessibilityLabel` |
 
 우선순위는 컴포넌트 prop → `accessibilityLabels` → 영어 기본값입니다.
 

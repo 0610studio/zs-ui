@@ -46,6 +46,8 @@ const sidebars: SidebarsConfig = {
             'UiComponent/ZSCheckbox',
             'UiComponent/ZSRadioGroup',
             'UiComponent/ZSSwitch',
+            'UiComponent/ZSSlider',
+            'UiComponent/ZSRangeSlider',
             'UiComponent/ZSSegmentedControl',
             'UiComponent/ZSSegmentedPages',
           ],

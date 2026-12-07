@@ -23,6 +23,8 @@ const accessibilityLabels = {
   closeTooltip: '툴팁 닫기',
   loading: '불러오는 중',
   navigateUp: '뒤로',
+  rangeStart: '최솟값',
+  rangeEnd: '최댓값',
 };
 
 const requireFonts = {

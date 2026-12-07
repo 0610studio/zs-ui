@@ -14,7 +14,7 @@ const EXPORTS = {
     'SHADOW', 'createShadows', 'shadowFor',
   ],
   components: [
-    'ZSText', 'ZSBox', 'ZSCard', 'ZSPressable', 'ZSButton', 'ZSTextField', 'ZSSelect', 'ZSSwitch', 'ZSCheckbox', 'ZSRadioGroup',
+    'ZSText', 'ZSBox', 'ZSCard', 'ZSPressable', 'ZSButton', 'ZSTextField', 'ZSSelect', 'ZSSwitch', 'ZSSlider', 'ZSRangeSlider', 'ZSCheckbox', 'ZSRadioGroup',
     'ZSSegmentedControl', 'ZSSegmentedPages', 'ZSChip', 'ZSMenu', 'ZSBanner', 'ZSTooltip', 'ZSSkeleton', 'ZSBorderBeam', 'ZSScreen', 'useScreenBottomInset',
     'ZSPaneLayout', 'ZSTopBar', 'ZSTopBarSlotProvider', 'useTopBarSlot', 'ZSKeyboardStickyView', 'ZSNavigationBarFade', 'ZSPortal',
   ],

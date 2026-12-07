@@ -172,6 +172,27 @@ function SwitchGlyph({ track, thumb }: { track: string; thumb: string }) {
   );
 }
 
+function SliderGlyph({ track, fill, thumb }: { track: string; fill: string; thumb: string }) {
+  return (
+    <View style={{ width: 20, height: 12, justifyContent: 'center' }}>
+      <View style={{ height: 4, borderRadius: 2, backgroundColor: track }} />
+      <View style={{ position: 'absolute', left: 0, width: 12, height: 4, borderRadius: 2, backgroundColor: fill }} />
+      <View style={{ position: 'absolute', left: 10, width: 4, height: 12, borderRadius: 2, backgroundColor: thumb }} />
+    </View>
+  );
+}
+
+function RangeGlyph({ track, fill, thumb }: { track: string; fill: string; thumb: string }) {
+  return (
+    <View style={{ width: 20, height: 12, justifyContent: 'center' }}>
+      <View style={{ height: 4, borderRadius: 2, backgroundColor: track }} />
+      <View style={{ position: 'absolute', left: 5, width: 10, height: 4, backgroundColor: fill }} />
+      <View style={{ position: 'absolute', left: 3, width: 4, height: 12, borderRadius: 2, backgroundColor: thumb }} />
+      <View style={{ position: 'absolute', left: 13, width: 4, height: 12, borderRadius: 2, backgroundColor: thumb }} />
+    </View>
+  );
+}
+
 function FoldGlyph({ color }: { color: string }) {
   return (
     <View style={{ flexDirection: 'row', gap: 2 }}>
@@ -382,6 +403,10 @@ export default function Home() {
           <GridRow>
             <GridCard title="ZSSelect" caption="pop-up · exposed dropdown" glyph={<DropdownGlyph color={ink} />} href="/ZSSelectExample" />
             <GridCard title="ZSSwitch" caption="네이티브 스위치" glyph={<SwitchGlyph track={accent} thumb={onAccent} />} href="/SwitchExample" />
+          </GridRow>
+          <GridRow>
+            <GridCard title="ZSSlider" caption="연속 · 칸 · 칸 이름 · 진동" glyph={<SliderGlyph track={faint} fill={accent} thumb={ink} />} href="/SliderExample" />
+            <GridCard title="ZSRangeSlider" caption="겹침 · 최소 간격 · 교차" glyph={<RangeGlyph track={faint} fill={accent} thumb={ink} />} href="/RangeSliderExample" />
           </GridRow>
           <CatalogGroup>
             <CatalogRow

@@ -1,0 +1,79 @@
+appId: kr.co.studio0610.zsui.example
+name: ZSRangeSlider — overlapped thumbs follow the drag direction, minDistance, allowCross, values, limits
+---
+# Maestro's directional swipe ends 10% of the screen away from the edge, so on a wide screen (Galaxy Z Fold7) it
+# stops a few steps short of the track end: the assertions accept values near the end.
+# A fresh start: deep linking to the screen that is already open keeps its state
+- stopApp
+- launchApp
+# Deep links sent while the bundle still loads are dropped (Android): wait for the home screen first
+- extendedWaitUntil:
+    visible: 'ZS-UI'
+    timeout: 30000
+# Overlapped at 50: dragging towards the end moves the end thumb, even when grabbed on the start thumb
+- openLink: zs-ui-example://RangeSliderExample
+- extendedWaitUntil:
+    visible: '50 ~ 50'
+    timeout: 20000
+- takeScreenshot: range-01-overlap
+- swipe:
+    from:
+      id: 'range-overlap-start'
+    direction: RIGHT
+- assertVisible: '50 ~ (9[0-9]|100)'
+- assertVisible: '놓은 값 50 ~ (9[0-9]|100)'
+
+# Overlapped again (fresh screen): dragging towards the start moves the start thumb, even when grabbed on the end thumb
+- stopApp
+- launchApp
+# Deep links sent while the bundle still loads are dropped (Android): wait for the home screen first
+- extendedWaitUntil:
+    visible: 'ZS-UI'
+    timeout: 30000
+- openLink: zs-ui-example://RangeSliderExample
+- extendedWaitUntil:
+    visible: '50 ~ 50'
+    timeout: 20000
+- swipe:
+    from:
+      id: 'range-overlap-end'
+    direction: LEFT
+- assertVisible: '[0-9] ~ 50'
+
+# minDistance 2: the start thumb stops two months before the end
+- swipe:
+    from:
+      id: 'range-distance-start'
+    direction: RIGHT
+- assertVisible: '4개월 ~ 6개월'
+
+# allowCross: the start thumb passes the end one and the two swap roles
+- swipe:
+    from:
+      id: 'range-cross-start'
+    direction: RIGHT
+- assertVisible: '18시 ~ 2[0-4]시'
+- takeScreenshot: range-02-distance-cross
+
+# Uneven values: a tap near the end moves the end thumb to the last value
+- scrollUntilVisible:
+    element:
+      id: 'range-limit-end'
+    direction: DOWN
+- tapOn:
+    id: 'range-values'
+    point: '97%,25%'
+- assertVisible: '1만원 ~ 10만원'
+
+# Limits 10~90
+- swipe:
+    from:
+      id: 'range-limit-start'
+    direction: LEFT
+- assertVisible: '10 ~ 70'
+- swipe:
+    from:
+      id: 'range-limit-end'
+    direction: RIGHT
+- assertVisible: '10 ~ 90'
+- takeScreenshot: range-03-values-limits

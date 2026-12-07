@@ -55,6 +55,33 @@ public class ZsUiModule: Module {
       }
     }
 
+    View(ZSSliderView.self) {
+      Events("onValueChange", "onValueChangeEnd")
+
+      Prop("thumbCount") { (view: ZSSliderView, value: Int) in view.thumbCount = value }
+      Prop("positions") { (view: ZSSliderView, value: [Double]) in view.positionsProp = value }
+      Prop("stops") { (view: ZSSliderView, value: [Double]) in view.stops = value }
+      Prop("stopValues") { (view: ZSSliderView, value: [Double]) in view.stopValues = value }
+      Prop("min") { (view: ZSSliderView, value: Double) in view.min = value }
+      Prop("max") { (view: ZSSliderView, value: Double) in view.max = value }
+      Prop("limits") { (view: ZSSliderView, value: [Double]) in view.limits = value }
+      Prop("minDistance") { (view: ZSSliderView, value: Double) in view.minDistance = value }
+      Prop("allowCross") { (view: ZSSliderView, value: Bool) in view.allowCross = value }
+      Prop("haptics") { (view: ZSSliderView, value: Bool) in view.haptics = value }
+      Prop("enabled") { (view: ZSSliderView, value: Bool) in view.enabled = value }
+      Prop("rtl") { (view: ZSSliderView, value: Bool) in view.rtl = value }
+      Prop("colors") { (view: ZSSliderView, value: ZSSliderColors?) in view.colors = value }
+      Prop("a11yStops") { (view: ZSSliderView, value: [Double]) in view.a11yStops = value }
+      Prop("a11yTexts") { (view: ZSSliderView, value: [String]) in view.a11yTexts = value }
+      Prop("thumbTexts") { (view: ZSSliderView, value: [String]) in view.thumbTexts = value }
+      Prop("thumbLabels") { (view: ZSSliderView, value: [String]) in view.thumbLabels = value }
+      Prop("thumbTestIDs") { (view: ZSSliderView, value: [String]) in view.thumbTestIDs = value }
+
+      OnViewDidUpdateProps { (view: ZSSliderView) in
+        view.applyProps()
+      }
+    }
+
     View(ZSTopBarView.self) {
       Events("onBarLayoutChange")
 
