@@ -106,7 +106,7 @@ Android Compose 컨트롤은 zs-ui 색 역할로 덮은 M3 스킴을 받습니�
 | `primaryInverse` | `inversePrimary` |
 | `backdrop` | `scrim` |
 
-`surfaceBright`·`surfaceDim`은 모드마다 가장 밝은·어두운 면(라이트 `background`·`surface5`, 다크 `surface5`·`background`)이고, `surfaceTint`는 투명입니다 — 면에 `primary`를 섞지 않습니다.
+`surfaceBright`·`surfaceDim`은 모드마다 가장 밝은·어두운 면(라이트 `background`·`surface5`, 다크 `surface5`·`background`)이고, `surfaceTint`는 투명입니다 — 면에 `primary`를 섞지 않습니다. 덮지 않는 `primaryFixed`·`onPrimaryFixedVariant` 같은 `*Fixed` 계열 12개는 시드 스킴 값 그대로이고, 시드 스킴도 앱 대비(`contrastLevel`)로 만들어 이 역할들도 고대비 설정을 따릅니다.
 
 ## 네이티브 컨트롤에 넘기는 테마
 

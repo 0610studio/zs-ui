@@ -16,12 +16,13 @@ export interface NativeHostProps {
 }
 
 export function NativeHost({ children, matchContents, style, testID, pointerEvents }: NativeHostProps) {
-  const { mode, seedColor, colors, maxFontSizeMultiplier } = useTheme();
+  const { mode, seedColor, colors, contrastLevel, maxFontSizeMultiplier } = useTheme();
   const android = Platform.OS === 'android';
   const typeSizeLimit = Platform.OS === 'ios' ? dynamicTypeSizeLimit(maxFontSizeMultiplier) : undefined;
-  const composeProps = useMemo<Pick<ComposeHostProps, 'colorOverrides'> | null>(
-    () => (android ? { colorOverrides: createMaterialColorScheme(colors, mode) } : null),
-    [android, colors, mode],
+  // Roles zs-ui doesn't override (the *Fixed family) keep the seed palette's value, so that palette follows the app contrast too
+  const composeProps = useMemo<Pick<ComposeHostProps, 'contrastLevel' | 'colorOverrides'> | null>(
+    () => (android ? { contrastLevel, colorOverrides: createMaterialColorScheme(colors, mode) } : null),
+    [android, contrastLevel, colors, mode],
   );
   return (
     <Host

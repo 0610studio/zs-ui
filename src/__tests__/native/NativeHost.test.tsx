@@ -31,6 +31,7 @@ describe('NativeHost', () => {
       pointerEvents: 'box-none',
     });
     expect(getByHostType('Host').props).not.toHaveProperty('colorOverrides');
+    expect(getByHostType('Host').props).not.toHaveProperty('contrastLevel');
   });
 
   it('iOS 는 앱 글자 확대 상한을 SwiftUI Dynamic Type 상한으로 건다 — 기본 2배는 AX2(body 33pt, 1.94배)까지', async () => {
@@ -93,5 +94,22 @@ describe('NativeHost', () => {
     expect(host.props.colorScheme).toBe('dark');
     expect(host.props.colorOverrides).toEqual(createMaterialColorScheme(colors, 'dark'));
     expect(host.props.colorOverrides.onSurface).toBe(colors.text);
+  });
+
+  it('Android 시드 팔레트도 앱 대비를 따른다(contrastLevel) — zs-ui 가 덮지 않는 *Fixed 역할이 고대비에서 표준 대비로 남지 않는다', async () => {
+    platform.OS = 'android';
+    await render(
+      <NativeHost>
+        <Text>child</Text>
+      </NativeHost>,
+    );
+    expect(getByHostType('Host').props.contrastLevel).toBe(0);
+    setTestTheme({ contrastLevel: 1 });
+    await render(
+      <NativeHost>
+        <Text>child</Text>
+      </NativeHost>,
+    );
+    expect(getByHostType('Host').props.contrastLevel).toBe(1);
   });
 });
