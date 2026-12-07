@@ -1,6 +1,6 @@
 # 시작하기
 
-Expo SDK 58.1.0 이상·React Native 0.88 프로젝트에 zs-ui 2.4.1을 설치합니다. iOS·Android를 지원합니다.
+Expo SDK 58.1.1 이상·React Native 0.88 프로젝트에 zs-ui 2.4.1을 설치합니다. iOS·Android를 지원합니다.
 
 ## 1. 설치
 
@@ -15,10 +15,10 @@ npx expo install @0610studio/zs-ui@2.4.1 @expo/ui expo-router expo-navigation-ba
 
 | peer | 버전 | 비고 |
 |------|------|------|
-| `expo` | `>=58.1.0` | |
+| `expo` | `>=58.1.1` | |
 | `react` | `*` | |
 | `react-native` | `>=0.88.0` | |
-| `@expo/ui` | `>=58.0.30` | 시스템 컨트롤·메뉴·시트 |
+| `@expo/ui` | `>=58.1.0` | 시스템 컨트롤·메뉴·시트 |
 | `expo-router` | `>=58.0.33` | 탭·Stack |
 | `expo-navigation-bar` | `>=58.0.0` | Android 시스템 바 아이콘 색 |
 | `@react-native-async-storage/async-storage` | `*` | 다크 모드 선택 저장 |
