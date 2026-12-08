@@ -1,9 +1,13 @@
 package kr.co.studio0610.zsui
 
 import android.app.UiModeManager
+import android.content.ComponentCallbacks
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import androidx.core.content.ContextCompat
+import com.facebook.react.bridge.LifecycleEventListener
+import com.facebook.react.bridge.ReactContext
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import java.util.concurrent.Executor
@@ -13,9 +17,27 @@ class ZsUiModule : Module() {
     get() = appContext.reactContext ?: throw IllegalStateException("React context is not available")
 
   private var contrastListener: UiModeManager.ContrastChangeListener? = null
+  private var configurationCallbacks: ComponentCallbacks? = null
 
   override fun definition() = ModuleDefinition {
     Name("ZsUi")
+
+    OnCreate {
+      val application = appContext.reactContext?.applicationContext ?: return@OnCreate
+      val callbacks = object : ComponentCallbacks {
+        override fun onConfigurationChanged(newConfig: Configuration) = refreshFontScale()
+
+        @Deprecated("Deprecated in Java")
+        override fun onLowMemory() = Unit
+      }
+      application.registerComponentCallbacks(callbacks)
+      configurationCallbacks = callbacks
+    }
+
+    OnDestroy {
+      configurationCallbacks?.let { appContext.reactContext?.applicationContext?.unregisterComponentCallbacks(it) }
+      configurationCallbacks = null
+    }
 
     Events("onContrastChange")
 
@@ -111,6 +133,13 @@ class ZsUiModule : Module() {
     View(ZSSheetBottomView::class) {}
 
     View(ZSSheetContentView::class) {}
+  }
+
+  // RN's DeviceInfo reads the font scale only in onHostResume, so a change made while the app stays in front
+  // leaves useWindowDimensions().fontScale stale while native text already scales. Run the same path now.
+  private fun refreshFontScale() {
+    val reactContext = appContext.reactContext as? ReactContext ?: return
+    (reactContext.getNativeModule("DeviceInfo") as? LifecycleEventListener)?.onHostResume()
   }
 
   private fun uiModeManager(): UiModeManager? = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager

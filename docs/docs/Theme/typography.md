@@ -33,7 +33,7 @@ import { ZSText } from '@0610studio/zs-ui';
 ## 글자 크기 설정
 
 - **iOS**: `ZSText`는 variant에 대응하는 iOS 텍스트 스타일을 `dynamicTypeRamp`로 넘겨, 사용자의 글자 크기 설정을 그 텍스트 스타일 비율대로 따릅니다(작은 글자는 더 많이, 큰 제목은 덜 커집니다).
-- **Android**: 시스템 글꼴 크기(sp 배율)를 따릅니다.
+- **Android**: 시스템 글꼴 크기(sp 배율)를 따릅니다. React Native는 `useWindowDimensions().fontScale`을 화면이 다시 앞에 올 때만 바꾸는데, zs-ui는 앱을 띄운 채 설정을 바꿔도 바로 새 값으로 바꿉니다. 그 값으로 크기를 계산하는 `ZSTextField`·`ZSSelect`·`ZSCalendar`도 바로 맞춰집니다.
 
 ### 앱 전체 상한 — `maxFontSizeMultiplier`
 
