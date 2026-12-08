@@ -23,6 +23,7 @@ const DIAGNOSTICS: Unit[] = [
   { id: 'zs-tab-navigator', title: '탭 옵션과 아이콘', caption: '이미지·심볼 · 뱃지 · 검색 탭 · bottom accessory', href: '/lab/zs-tab-navigator' },
   { id: 'sidebar-tabs', title: 'iOS 사이드바 탭', caption: 'preferredPlacement · 사이드바 다시 열기', href: '/lab/sidebar-tabs' },
   { id: 'text-field-metrics', title: 'TextField Metrics', caption: '라벨 배치 · 글자 크기와 밀도별 측정', href: '/lab/text-field-metrics' },
+  { id: 'field-row', title: 'Field Row', caption: 'ZSTextField · ZSSelect 한 줄 · 칸 상자와 라벨 위치', href: '/lab/field-row' },
   { id: 'arrangement', title: 'Arrangement (iOS 27.1)', caption: 'ArrangementView · RNHostView 2-pane PoC', href: '/lab/arrangement' },
 ];
 

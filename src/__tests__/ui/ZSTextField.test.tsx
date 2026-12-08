@@ -2,7 +2,7 @@ import { createRef } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Dimensions, PixelRatio, Platform, StyleSheet, Text } from 'react-native';
 import ZSTextField from '../../ui/ZSTextField';
-import { adornmentTranslateY, FIELD_SPEC, fieldGeometry, floatTranslateY, labelOverhangReserve, labelSlot } from '../../ui/ZSTextField/geometry';
+import { adornmentTranslateY, FIELD_SPEC, fieldGeometry, floatTranslateY, labelOverhang, labelSlot } from '../../ui/ZSTextField/geometry';
 import { placeholderColor } from '../../ui/ZSTextField/placeholderColor';
 import { InputFocusContext } from '../../ui/ZSScreen/InputFocusContext';
 import { withOpacity } from '../../theme/color';
@@ -88,14 +88,12 @@ describe('fieldGeometry()', () => {
     expect(fieldGeometry('underline', 'android', androidLarge, false)).toMatchObject({ paddingTop: 32 + 4, paddingBottom: 8 });
   });
 
-  it('outlined 는 떠오른 라벨이 칸 위로 기본 크기보다 더 나온 만큼만 위에 자리를 둔다 — 기본·작은 글자는 0', () => {
-    expect(labelOverhangReserve('outlined', ios, 22)).toBe(0);
-    expect(labelOverhangReserve('outlined', android, 24)).toBe(0);
-    expect(labelOverhangReserve('outlined', { ...ios, lineHeight: 22 * 0.82 }, 22)).toBe(0);
-    expect(labelOverhangReserve('outlined', androidLarge, 24)).toBe(9);
-    expect(labelOverhangReserve('outlined', { lineHeight: 78.6, labelScale: 13 / 17, labelLineHeight: 64.3 }, 22)).toBeCloseTo(((78.6 - 22) * 13) / 17 / 2);
-    expect(labelOverhangReserve('inbox', androidLarge, 24)).toBe(0);
-    expect(labelOverhangReserve('underline', androidLarge, 24)).toBe(0);
+  it('outlined 는 떠오른 라벨이 칸 위로 라벨 반 높이만큼 나온다 — 글자 크기를 따라 커지고, inbox·underline 은 칸 안이라 0', () => {
+    expect(labelOverhang('outlined', android)).toBe(9);
+    expect(labelOverhang('outlined', ios)).toBeCloseTo((22 * 13) / 17 / 2);
+    expect(labelOverhang('outlined', androidLarge)).toBe(18);
+    expect(labelOverhang('inbox', androidLarge)).toBe(0);
+    expect(labelOverhang('underline', androidLarge)).toBe(0);
   });
 
   it('한 줄 입력의 앞·뒤 요소는 떠 있으면 입력 줄 가운데, 쉬면 쉬는 라벨 가운데로 옮긴다 — inbox 만 둘이 다르다', () => {
@@ -502,56 +500,58 @@ describe('ZSTextField', () => {
     expect(inputStyle()).toMatchObject({ paddingTop, paddingBottom, height: paddingTop + paddingBottom + bodyLine() });
   });
 
-  describe('큰 글자에서 쌓은 outlined 필드', () => {
+  describe('칸 크기는 테두리까지 — 떠오른 라벨 자리를 두지 않는다', () => {
     const rootStyle = () => StyleSheet.flatten(nth(queryAllByHostType('View'), 0).props.style);
     const withFontScale = (fontScale: number) => jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 390, height: 844, scale: 3, fontScale });
+    const heightAt = (scale: number) => {
+      const lineHeight = bodyLine() * scale;
+      const g = fieldGeometry('outlined', Platform.OS === 'android' ? 'android' : 'ios', { lineHeight, labelScale: labelRatio(), labelLineHeight: captionLine() * scale }, false);
+      return g.paddingTop + g.paddingBottom + lineHeight;
+    };
     afterEach(() => jest.restoreAllMocks());
 
-    it('기본 글자 크기에서는 위에 자리를 두지 않는다 — 지금 간격 그대로', async () => {
+    it('글자 크기와 상관없이 위에 자리를 두지 않는다 — 위 간격은 쓰는 쪽이 준다', async () => {
       await render(<ZSTextField label="이메일" value="a@b.c" onChangeText={jest.fn()} />);
       expect(rootStyle().paddingTop).toBeUndefined();
       withFontScale(0.82);
       await render(<ZSTextField label="이메일" value="a@b.c" onChangeText={jest.fn()} />);
       expect(rootStyle().paddingTop).toBeUndefined();
-    });
-
-    it('떠오른 라벨이 칸 위로 더 나온 만큼 위에 자리를 둬 위 필드의 안내 문구와 붙지 않는다', async () => {
       setTestTheme({ maxFontSizeMultiplier: 0 });
       withFontScale(3.571);
       await render(<ZSTextField label="이메일" value="a@b.c" onChangeText={jest.fn()} />);
-      expect(rootStyle().paddingTop).toBeCloseTo(((bodyLine() * 3.571 - bodyLine()) * labelRatio()) / 2);
+      expect(rootStyle().paddingTop).toBeUndefined();
       await render(<ZSTextField label="이메일" value="" onChangeText={jest.fn()} />);
-      expect(rootStyle().paddingTop).toBeCloseTo(((bodyLine() * 3.571 - bodyLine()) * labelRatio()) / 2);
+      expect(rootStyle().paddingTop).toBeUndefined();
       setTestTheme();
     });
 
     it('prop 이 없으면 앱 상한(기본 2배)까지만 늘고 입력·라벨 글자에도 같은 상한을 준다', async () => {
       withFontScale(3.571);
       await render(<ZSTextField label="이메일" value="a@b.c" onChangeText={jest.fn()} />);
-      expect(rootStyle().paddingTop).toBeCloseTo(((bodyLine() * 2 - bodyLine()) * labelRatio()) / 2);
+      expect(inputStyle().height).toBeCloseTo(heightAt(2));
       expect(input().props.maxFontSizeMultiplier).toBe(2);
       setTestTheme({ maxFontSizeMultiplier: 1.5 });
       await render(<ZSTextField label="이메일" value="a@b.c" onChangeText={jest.fn()} />);
-      expect(rootStyle().paddingTop).toBeCloseTo(((bodyLine() * 1.5 - bodyLine()) * labelRatio()) / 2);
+      expect(inputStyle().height).toBeCloseTo(heightAt(1.5));
       expect(input().props.maxFontSizeMultiplier).toBe(1.5);
       setTestTheme();
     });
 
-    it('maxFontSizeMultiplier 로 묶은 배율까지만 늘고, inbox·underline 은 두지 않는다', async () => {
+    it('maxFontSizeMultiplier 로 묶은 배율까지만 늘고, inbox·underline 도 위에 자리를 두지 않는다', async () => {
       withFontScale(3.571);
-      await render(<ZSTextField label="이메일" value="" maxFontSizeMultiplier={2} onChangeText={jest.fn()} />);
-      expect(rootStyle().paddingTop).toBeCloseTo((bodyLine() * labelRatio()) / 2);
+      await render(<ZSTextField label="이메일" value="" maxFontSizeMultiplier={1.2} onChangeText={jest.fn()} />);
+      expect(inputStyle().height).toBeCloseTo(heightAt(1.2));
       await render(<ZSTextField variant="inbox" label="이메일" value="" onChangeText={jest.fn()} />);
       expect(rootStyle().paddingTop).toBeUndefined();
       await render(<ZSTextField variant="underline" label="이메일" value="" onChangeText={jest.fn()} />);
       expect(rootStyle().paddingTop).toBeUndefined();
     });
 
-    it('앱 style 은 그 뒤에 얹힌다 — 바깥 여백은 그대로 더해진다', async () => {
+    it('앱 style 은 그대로 얹힌다', async () => {
       withFontScale(2);
       await render(<ZSTextField label="이메일" value="" style={{ marginTop: 3 }} onChangeText={jest.fn()} />);
-      expect(rootStyle().marginTop).toBe(3);
-      expect(rootStyle().paddingTop).toBeCloseTo(((bodyLine() * 2 - bodyLine()) * labelRatio()) / 2);
+      expect(rootStyle()).toMatchObject({ alignSelf: 'stretch', marginTop: 3 });
+      expect(rootStyle().paddingTop).toBeUndefined();
     });
   });
 

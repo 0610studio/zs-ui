@@ -48,9 +48,10 @@ export function fieldGeometry(variant: ZSTextFieldVariant, platform: 'ios' | 'an
   return { paddingTop: padding, paddingBottom: padding, paddingHorizontal: spec.paddingHorizontal, restTop: padding, floatTop: 0, centerOnBorder: true };
 }
 
-export function labelOverhangReserve(variant: ZSTextFieldVariant, metrics: FieldMetrics, baseLineHeight: number): number {
+/** 떠오른 라벨이 칸(위 테두리) 밖 위로 나오는 높이 — 칸은 이 자리를 두지 않는다 */
+export function labelOverhang(variant: ZSTextFieldVariant, metrics: Pick<FieldMetrics, 'lineHeight' | 'labelScale'>): number {
   if (variant !== 'outlined') return 0;
-  return Math.max(0, ((metrics.lineHeight - baseLineHeight) * metrics.labelScale) / 2);
+  return (metrics.lineHeight * metrics.labelScale) / 2;
 }
 
 export interface LabelSlot {

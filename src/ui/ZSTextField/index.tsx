@@ -7,7 +7,6 @@ import {
   StyleSheet,
   TextInput,
   View,
-  useWindowDimensions,
   type LayoutChangeEvent,
   type StyleProp,
   type TextInputInstance,
@@ -21,7 +20,6 @@ import { withOpacity } from '../../theme/color';
 import { timingConfig } from '../../theme/motion';
 import { SPACE } from '../../theme/spacing';
 import { MIN_TOUCH_TARGET, OPACITY } from '../../theme/state';
-import { capFontScale } from '../../theme/fontScale';
 import { SvgX } from '../../assets/SvgX';
 import SvgExclamation from '../../assets/SvgExclamation';
 import ZSPressable from '../ZSPressable';
@@ -29,8 +27,9 @@ import ZSText from '../ZSText';
 import { useNotifyInputFocus } from '../ZSScreen/InputFocusContext';
 import FieldBorder, { type BorderColors } from './FieldBorder';
 import { FieldActiveContext } from './FieldActiveContext';
-import { adornmentTranslateY, FIELD_SPEC, fieldGeometry, floatTranslateY, labelOverhangReserve, labelSlot, type ZSTextFieldVariant } from './geometry';
+import { adornmentTranslateY, FIELD_SPEC, fieldGeometry, floatTranslateY, labelSlot, type ZSTextFieldVariant } from './geometry';
 import { placeholderColor } from './placeholderColor';
+import { useFieldMetrics } from './useFieldMetrics';
 
 export type { ZSTextFieldVariant } from './geometry';
 
@@ -65,11 +64,6 @@ function estimateLabelWidth(text: string, fontSize: number): number {
   return width;
 }
 
-function numberStyle(style: TextStyle, key: 'fontSize' | 'lineHeight', fallback: number): number {
-  const value = style[key];
-  return typeof value === 'number' ? value : fallback;
-}
-
 const ZSTextField: ForwardRefExoticComponent<ZSTextFieldProps & RefAttributes<ZSTextFieldRef>> = forwardRef<ZSTextFieldRef, ZSTextFieldProps>(
   (
     {
@@ -102,9 +96,8 @@ const ZSTextField: ForwardRefExoticComponent<ZSTextFieldProps & RefAttributes<ZS
     },
     forwardedRef,
   ) => {
-    const { colors, typography, accessibilityLabels, maxFontSizeMultiplier: appMaxFontSizeMultiplier } = useTheme();
-    const { fontScale = 1 } = useWindowDimensions();
-    const maxMultiplier = maxFontSizeMultiplier ?? appMaxFontSizeMultiplier;
+    const { colors, typography, accessibilityLabels } = useTheme();
+    const { maxMultiplier, fontSize, scale, lineHeight, labelScale, labelLineHeight } = useFieldMetrics(maxFontSizeMultiplier);
     const platform = Platform.OS === 'android' ? 'android' : 'ios';
     const notifyInputFocus = useNotifyInputFocus();
     const inputRef = useRef<TextInputInstance | null>(null);
@@ -122,19 +115,11 @@ const ZSTextField: ForwardRefExoticComponent<ZSTextFieldProps & RefAttributes<ZS
     const isError = Boolean(errorText);
     const floated = focused || hasValue || startAdornment != null;
 
-    const bodyStyle = typography.body1;
     const valueStyle = typography.emphasized.body1;
-    const fontSize = numberStyle(bodyStyle, 'fontSize', 16);
-    const scale = capFontScale(fontScale, maxMultiplier);
-    const baseLineHeight = numberStyle(bodyStyle, 'lineHeight', fontSize * 1.4);
-    const lineHeight = baseLineHeight * scale;
-    const labelScale = numberStyle(typography.caption, 'fontSize', 12) / fontSize;
-    const labelLineHeight = numberStyle(typography.caption, 'lineHeight', 16) * scale;
     const geometry = useMemo(
       () => fieldGeometry(variant, platform, { lineHeight, labelScale, labelLineHeight }, multiline),
       [variant, platform, lineHeight, labelScale, labelLineHeight, multiline],
     );
-    const labelReserve = labelOverhangReserve(variant, { lineHeight, labelScale, labelLineHeight }, baseLineHeight);
     const slot = useMemo(() => labelSlot(variant, geometry, multiline), [variant, geometry, multiline]);
     const labelText = required ? `${label} *` : label;
     // 입력 중 글꼴 속성이 바뀌면 iOS 한글 조합이 끊길 수 있습니다.
@@ -274,7 +259,7 @@ const ZSTextField: ForwardRefExoticComponent<ZSTextFieldProps & RefAttributes<ZS
     ) : null;
 
     return (
-      <View style={[styles.root, labelReserve > 0 ? { paddingTop: labelReserve } : null, style]}>
+      <View style={[styles.root, style]}>
         <View style={[styles.row, { paddingHorizontal: geometry.paddingHorizontal, alignItems: multiline ? 'flex-start' : 'center' }]}>
           <FieldBorder
             variant={variant}

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Platform, StyleSheet } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
 import ZSSelect, { type ZSSelectOption } from '../../ui/ZSSelect';
 import ZSSelectAndroid from '../../ui/ZSSelect/index.android';
 import type { MockModifier } from '../__mocks__/expo-ui-jetpack-compose-modifiers';
@@ -67,6 +67,13 @@ describe('ZSSelect — iOS UIKit 메뉴(칸 위 투명 ZSSelectMenuView)', () =>
     await render(<ZSSelect label="지역" options={OPTIONS} value="busan" testID="picker" />);
     expect(StyleSheet.flatten(menu().props.style)).toMatchObject({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 });
     expect(menu().props).toMatchObject({ testID: 'picker', options: ['서울', '부산'], selectedIndex: 1, enabled: true });
+  });
+
+  it('칸 위에 라벨 자리를 두지 않는다 — 바깥 상자는 ZSTextField 처럼 테두리까지', async () => {
+    await render(<ZSSelect label="지역" options={OPTIONS} value="busan" style={{ marginTop: 3 }} />);
+    const views = queryAllByHostType('View');
+    expect(StyleSheet.flatten(nth(views, 0).props.style)).toMatchObject({ alignSelf: 'stretch', marginTop: 3 });
+    expect(views.filter((node) => (StyleSheet.flatten(node.props.style)?.paddingTop ?? 0) > 0 && node.props.accessibilityElementsHidden === true)).toHaveLength(0);
   });
 
   it('고르면 onValueChange 로 값과 위치를 알린다', async () => {
@@ -223,12 +230,33 @@ describe('ZSSelect — Android Compose 메뉴', () => {
     expect(dropdown().props.color).toBe('#E8F3EF');
   });
 
-  it('outlined 칸은 떠오른 라벨이 Compose 호스트에 잘리지 않게 위를 라벨 반 높이만큼 비운다 — 다른 variant 는 비우지 않는다', async () => {
-    const reserved = () => queryAllByHostType('View').filter((node) => node.props.accessibilityElementsHidden === true && StyleSheet.flatten(node.props.style)?.paddingTop > 0);
+  it('outlined 칸은 떠오른 라벨 자리를 Compose 호스트 안 위에 두고 호스트를 같은 만큼 위로 당긴다 — 바깥 상자는 ZSTextField 처럼 테두리까지', async () => {
+    const { typography } = getTestTheme();
+    const inset = (scale: number) => Math.ceil((typography.body1.lineHeight! * scale * (typography.caption.fontSize! / typography.body1.fontSize!)) / 2);
+    const reserved = () =>
+      queryAllByHostType('View')
+        .filter((node) => node.props.accessibilityElementsHidden === true && StyleSheet.flatten(node.props.style)?.paddingTop > 0)
+        .map((node) => StyleSheet.flatten(node.props.style).paddingTop);
+    const hostMarginTop = () => StyleSheet.flatten(getByHostType('Host').props.style)?.marginTop;
+    const rootStyle = () => StyleSheet.flatten(nth(queryAllByHostType('View'), 0).props.style);
+
+    await render(<ZSSelectAndroid label="지역" options={OPTIONS} style={{ marginTop: 3 }} />);
+    expect(reserved()).toEqual([inset(1)]);
+    expect(hostMarginTop()).toBe(-inset(1));
+    expect(rootStyle()).toMatchObject({ alignSelf: 'stretch', marginTop: 3 });
+
+    jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 390, height: 844, scale: 3, fontScale: 2 });
     await render(<ZSSelectAndroid label="지역" options={OPTIONS} />);
-    expect(reserved()).toHaveLength(1);
-    await render(<ZSSelectAndroid label="지역" options={OPTIONS} variant="inbox" />);
-    expect(reserved()).toHaveLength(0);
+    expect(reserved()).toEqual([inset(2)]);
+    expect(hostMarginTop()).toBe(-inset(2));
+  });
+
+  it('inbox·underline 은 라벨이 칸 안이라 위 자리도 당김도 없다', async () => {
+    for (const variant of ['inbox', 'underline'] as const) {
+      await render(<ZSSelectAndroid label="지역" options={OPTIONS} variant={variant} />);
+      expect(queryAllByHostType('View').filter((node) => node.props.accessibilityElementsHidden === true && StyleSheet.flatten(node.props.style)?.paddingTop > 0)).toHaveLength(0);
+      expect(StyleSheet.flatten(getByHostType('Host').props.style)?.marginTop).toBeUndefined();
+    }
   });
 
   it('비활성이면 열리지 않고, 열린 채 비활성이 되면 닫힌다', async () => {

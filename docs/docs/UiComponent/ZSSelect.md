@@ -91,13 +91,14 @@ const [city, setCity] = useState<string | null>(null);
 ```
 
 - `variant`는 칸만 바꿉니다. 같은 화면의 [ZSTextField](./ZSTextField)와 같은 값을 주면 폼이 한 모양으로 맞습니다.
+- 칸의 크기와 떠오른 라벨이 칸 밖으로 나오는 높이는 두 플랫폼 모두 [ZSTextField와 같습니다](./ZSTextField#크기와-간격). 위 간격은 쓰는 쪽에서 둡니다.
 - `menuColor`는 Android 메뉴 면입니다. 글자는 `text`로 그리므로 밝은 면(라이트)·어두운 면(다크)을 고르세요. iOS 메뉴는 시스템이 그려 바꾸지 않습니다.
 
 ## iOS·Android 차이
 
 | | iOS | Android |
 |---|-----|---------|
-| 칸 | `ZSTextField`와 같은 모양, 부모 폭 | 같음. 떠오른 라벨이 잘리지 않게 `outlined` 칸 위를 라벨 반 높이만큼 비웁니다 |
+| 칸 | `ZSTextField`와 같은 모양, 부모 폭 | 같음 |
 | 메뉴 위치·폭 | 칸 아래 가운데에서 펼쳐지는 시스템 메뉴(폭은 항목에 맞춤) — 화면 가장자리·접힘선을 자동으로 피합니다 | 칸 바로 아래, 칸 폭 |
 | 메뉴 모양 | 시스템 | 모서리 16(`RADIUS.lg`), `menuColor` 면, 앱 글꼴 `body1` |
 | 열린 동안 칸 | 그대로 | 포커스 테두리, 화살표 위로 |
