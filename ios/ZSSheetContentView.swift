@@ -22,6 +22,22 @@ class ZSSheetContentView: ExpoView, UIGestureRecognizerDelegate {
     !isOutsidePan(otherGestureRecognizer)
   }
 
+  /// 맨 위(또는 위로 튕긴 자리)에서 시작한 스크롤은 UIKit 이 시트 끌기로 넘겨 shield 로 막을 수 없다.
+  /// 손이 닿을 때 맨 위보다 1픽셀 내려 두면 시트는 그대로 있고 내용만 움직인다.
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+    var view = touch.view
+    while let current = view, current !== self {
+      if let scrollView = current as? UIScrollView {
+        let top = -scrollView.adjustedContentInset.top
+        if scrollView.contentOffset.y <= top {
+          scrollView.contentOffset.y = top + 1 / max(traitCollection.displayScale, 1)
+        }
+      }
+      view = current.superview
+    }
+    return true
+  }
+
   private func isOutsidePan(_ recognizer: UIGestureRecognizer) -> Bool {
     guard recognizer is UIPanGestureRecognizer, let view = recognizer.view else {
       return false
